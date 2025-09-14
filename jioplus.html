@@ -1,0 +1,259 @@
+<script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
+<div>
+    <script type="text/javascript">
+        aclib.runBanner({
+            zoneId: '10378814',
+        });
+    </script>
+</div>
+<script type="text/javascript">
+    aclib.runInPagePush({
+        zoneId: '10378830',
+        maxAds: 2,
+    });
+</script>
+
+<script type="text/javascript">
+    aclib.runAutoTag({
+        zoneId: '6nq18zohsa',
+    });
+</script>
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jio TV Channels</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            background-color: #111;
+            color: #fff;
+        }
+
+        .header {
+            text-align: center;
+            padding: 10px;
+            background-color: #222;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 10px;
+            background-color: #1a1a1a;
+            position: sticky;
+            top: 60px;
+            z-index: 99;
+        }
+
+        .search-container {
+            position: relative;
+            width: 300px;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 8px 15px 8px 35px;
+            border-radius: 20px;
+            border: none;
+            background-color: #333;
+            color: white;
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 12px;
+            top: 10px;
+            color: #aaa;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .filter-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            background-color: #333;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .filter-btn:hover {
+            background-color: #444;
+        }
+
+        .filter-btn.active {
+            background-color: #0066cc;
+        }
+
+        .back-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            background-color: #333;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: none;
+            /* Hidden by default */
+            margin-left: 10px;
+        }
+
+        .back-btn:hover {
+            background-color: #444;
+        }
+
+        .back-btn i {
+            margin-right: 5px;
+        }
+
+        .channel-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            padding: 15px;
+        }
+
+        .channel-card {
+            background: #1c1c1c;
+            border-radius: 8px;
+            overflow: hidden;
+            width: 180px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+        .channel-card:hover {
+            transform: scale(1.05);
+        }
+
+        .channel-logo {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+        }
+
+        .channel-info {
+            padding: 8px;
+            text-align: center;
+            position: relative;
+        }
+
+        .channel-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .favorite-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0, 0, 0, 0.7);
+            border: none;
+            color: #ccc;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .favorite-btn.favorited {
+            color: gold;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 20px;
+            color: #aaa;
+        }
+
+        .category-title {
+            width: 100%;
+            padding: 10px 15px;
+            background-color: #222;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .search-container {
+                width: 90%;
+            }
+
+            .channel-card {
+                width: 150px;
+            }
+
+            .filter-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>Jio TV Channels</h1>
+    </div>
+
+    <div class="controls">
+        <div class="search-container">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search channels..." oninput="filterChannels()">
+        </div>
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="setFilter('all')">All</button>
+            <button class="filter-btn" onclick="setFilter('favorites')">Favorites</button>
+            <button class="filter-btn" onclick="setFilter('hd')">HD</button>
+            <button class="back-btn" onclick="setFilter('all')" id="backButton">
+                <i class="fas fa-arrow-left"></i> Back to All
+            </button>
+        </div>
+    </div>
+
+    <div id="channelContainer" class="channel-list">
+        <div class="loading">Loading channels...</div>
+    </div>
+
+    <script>
+       const _0x2bc7bd=_0x16c0;(function(_0x2347ab,_0xa4de6d){const _0x4616b1=_0x16c0,_0x164a88=_0x2347ab();while(!![]){try{const _0x1657a5=parseInt(_0x4616b1(0x1a0))/0x1*(parseInt(_0x4616b1(0x19d))/0x2)+parseInt(_0x4616b1(0x192))/0x3+parseInt(_0x4616b1(0x190))/0x4*(-parseInt(_0x4616b1(0x1ba))/0x5)+parseInt(_0x4616b1(0x1a2))/0x6+parseInt(_0x4616b1(0x1c6))/0x7*(-parseInt(_0x4616b1(0x186))/0x8)+-parseInt(_0x4616b1(0x191))/0x9*(parseInt(_0x4616b1(0x1b4))/0xa)+-parseInt(_0x4616b1(0x1bc))/0xb;if(_0x1657a5===_0xa4de6d)break;else _0x164a88['push'](_0x164a88['shift']());}catch(_0x33be72){_0x164a88['push'](_0x164a88['shift']());}}}(_0xb347,0x3228e));let allChannels=[],currentFilter=_0x2bc7bd(0x185),favorites=JSON[_0x2bc7bd(0x1b2)](localStorage['getItem'](_0x2bc7bd(0x18c)))||{};async function fetchChannels(){const _0xfff7f1=_0x2bc7bd;try{const _0x5825e9=await fetch('m3u-proxy.php'),_0x457b86=await _0x5825e9[_0xfff7f1(0x181)]();parseM3U(_0x457b86);}catch(_0x9c1841){console['error'](_0xfff7f1(0x1d1),_0x9c1841),document['getElementById'](_0xfff7f1(0x1cf))[_0xfff7f1(0x1ac)]='<div\x20class=\x22loading\x22>Failed\x20to\x20load\x20channels.\x20Please\x20try\x20again\x20later.</div>';}}function _0x16c0(_0x221d72,_0x40cdb3){const _0xb3478b=_0xb347();return _0x16c0=function(_0x16c0dd,_0x254a18){_0x16c0dd=_0x16c0dd-0x177;let _0x3f1677=_0xb3478b[_0x16c0dd];return _0x3f1677;},_0x16c0(_0x221d72,_0x40cdb3);}function parseM3U(_0x1ee63a){const _0xa15b4b=_0x2bc7bd,_0x554647=_0x1ee63a[_0xa15b4b(0x180)]('\x0a'),_0x374771=[];let _0x109559={};for(const _0x5cdaaa of _0x554647){if(_0x5cdaaa[_0xa15b4b(0x17b)](_0xa15b4b(0x1c2))){const _0x13aced=_0x5cdaaa[_0xa15b4b(0x1b0)](/tvg-id="([^"]+)"/),_0x176e4a=_0x5cdaaa['match'](/group-title="([^"]+)"/),_0x47eef1=_0x5cdaaa[_0xa15b4b(0x1b0)](/tvg-logo="([^"]+)"/),_0x4b771f=_0x5cdaaa[_0xa15b4b(0x1b0)](/,(.*)$/);_0x109559={'id':_0x13aced?_0x13aced[0x1]:'','group':_0x176e4a?_0x176e4a[0x1]:'','logo':_0x47eef1?_0x47eef1[0x1]:'','name':_0x4b771f?_0x4b771f[0x1][_0xa15b4b(0x1c5)]():_0xa15b4b(0x19b),'key':_0x4b771f?_0x4b771f[0x1][_0xa15b4b(0x1c5)]()['toLowerCase']()['replace'](/\s+/g,'-'):_0xa15b4b(0x195),'isHD':_0x5cdaaa[_0xa15b4b(0x1a5)]()[_0xa15b4b(0x1a4)]('hd')};}else{if(_0x5cdaaa['startsWith'](_0xa15b4b(0x18b))){const _0x4c4be8=_0x5cdaaa[_0xa15b4b(0x180)]('=')[0x1][_0xa15b4b(0x1c5)]();if(_0x4c4be8[_0xa15b4b(0x1a4)](':')){const [_0x2a124c,_0x284fc4]=_0x4c4be8[_0xa15b4b(0x180)](':');_0x109559[_0xa15b4b(0x187)]=_0x2a124c,_0x109559[_0xa15b4b(0x19a)]=_0x284fc4;}}else{if(_0x5cdaaa['startsWith'](_0xa15b4b(0x1d0)))_0x109559[_0xa15b4b(0x17e)]=_0x5cdaaa[_0xa15b4b(0x180)]('=')[0x1][_0xa15b4b(0x1c5)]();else{if(_0x5cdaaa[_0xa15b4b(0x17b)](_0xa15b4b(0x1b6)))try{const _0x484288=JSON[_0xa15b4b(0x1b2)](_0x5cdaaa[_0xa15b4b(0x182)](0x9));_0x484288[_0xa15b4b(0x1c3)]&&(_0x109559[_0xa15b4b(0x1c3)]={'cookie':_0x484288[_0xa15b4b(0x1c3)]});}catch(_0x3058e0){console['error'](_0xa15b4b(0x1a8),_0x3058e0);}else _0x5cdaaa['startsWith'](_0xa15b4b(0x1a1))&&(_0x109559[_0xa15b4b(0x177)]=_0x5cdaaa[_0xa15b4b(0x1c5)](),_0x374771[_0xa15b4b(0x19c)](_0x109559),_0x109559={});}}}}allChannels=_0x374771,displayChannels(_0x374771);}function displayChannels(_0x4c56b6){const _0x4c35cc=_0x2bc7bd,_0x480e3a=document['getElementById'](_0x4c35cc(0x1cf));if(_0x4c56b6[_0x4c35cc(0x1af)]===0x0){currentFilter===_0x4c35cc(0x1c1)?_0x480e3a[_0x4c35cc(0x1ac)]='<div\x20class=\x22no-results\x22>No\x20favorite\x20channels\x20yet.\x20Click\x20the\x20star\x20icon\x20on\x20channels\x20to\x20add\x20them\x20to\x20favorites.</div>':_0x480e3a[_0x4c35cc(0x1ac)]=_0x4c35cc(0x18f);return;}_0x480e3a['innerHTML']='';if(currentFilter===_0x4c35cc(0x185)){const _0x2ec3c7={};_0x4c56b6['forEach'](_0x382da3=>{const _0x59cd7e=_0x4c35cc;!_0x2ec3c7[_0x382da3[_0x59cd7e(0x18d)]]&&(_0x2ec3c7[_0x382da3['group']]=[]),_0x2ec3c7[_0x382da3[_0x59cd7e(0x18d)]][_0x59cd7e(0x19c)](_0x382da3);});const _0x3ba8ef=Object[_0x4c35cc(0x1b3)](_0x2ec3c7)[_0x4c35cc(0x1c9)]();_0x3ba8ef[_0x4c35cc(0x1cd)](_0x756af1=>{const _0x3ebbca=_0x4c35cc,_0xf00e08=document[_0x3ebbca(0x196)](_0x3ebbca(0x1a6));_0xf00e08[_0x3ebbca(0x1be)]='category-title',_0xf00e08[_0x3ebbca(0x189)]=_0x756af1,_0x480e3a[_0x3ebbca(0x1a3)](_0xf00e08),_0x2ec3c7[_0x756af1][_0x3ebbca(0x1cd)](_0x9bdd94=>{const _0x396f5d=_0x3ebbca;_0x480e3a[_0x396f5d(0x1a3)](createChannelCard(_0x9bdd94));});});}else _0x4c56b6[_0x4c35cc(0x1cd)](_0x4e7851=>{const _0x2ea776=_0x4c35cc;_0x480e3a[_0x2ea776(0x1a3)](createChannelCard(_0x4e7851));});}function createChannelCard(_0x1385ea){const _0x27e951=_0x2bc7bd,_0x1c11c3=document[_0x27e951(0x196)](_0x27e951(0x1a6));_0x1c11c3[_0x27e951(0x1be)]=_0x27e951(0x1c8),_0x1c11c3['dataset'][_0x27e951(0x17a)]=_0x1385ea[_0x27e951(0x18e)],_0x1c11c3[_0x27e951(0x1cb)][_0x27e951(0x18a)]=_0x1385ea['name'][_0x27e951(0x1a5)](),_0x1c11c3[_0x27e951(0x1cb)][_0x27e951(0x17c)]=_0x1385ea[_0x27e951(0x1b5)]?'true':_0x27e951(0x1b7);const _0x122e2a=favorites[_0x1385ea['key']]||![];return _0x1c11c3[_0x27e951(0x1ac)]='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20class=\x22favorite-btn\x20'+(_0x122e2a?_0x27e951(0x1c0):'')+_0x27e951(0x1bb)+_0x1385ea[_0x27e951(0x18e)]+_0x27e951(0x179)+(_0x1385ea[_0x27e951(0x1ad)]||'img.png')+'\x22\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20alt=\x22'+_0x1385ea[_0x27e951(0x188)]+_0x27e951(0x19f)+_0x1385ea[_0x27e951(0x188)]+'</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20'+(_0x1385ea['isHD']?_0x27e951(0x1ae):'')+_0x27e951(0x197),_0x1c11c3[_0x27e951(0x1cc)]=()=>openPlayer(_0x1385ea),_0x1c11c3;}function toggleFavorite(_0x10e278,_0x323fbf){const _0x35a6f7=_0x2bc7bd;_0x10e278['stopPropagation'](),favorites[_0x323fbf]=!favorites[_0x323fbf],localStorage[_0x35a6f7(0x1c7)]('jioTvFavorites',JSON[_0x35a6f7(0x198)](favorites));const _0x5eb133=_0x10e278[_0x35a6f7(0x193)];_0x5eb133[_0x35a6f7(0x1bd)]['toggle'](_0x35a6f7(0x1c0));if(currentFilter===_0x35a6f7(0x1c1)&&!favorites[_0x323fbf]){const _0x4decb2=_0x5eb133[_0x35a6f7(0x1b1)](_0x35a6f7(0x178));_0x4decb2[_0x35a6f7(0x183)]['transform']=_0x35a6f7(0x1b9),setTimeout(()=>{const _0x49c0c4=_0x35a6f7;_0x4decb2[_0x49c0c4(0x1ab)](),document[_0x49c0c4(0x17d)](_0x49c0c4(0x178))[_0x49c0c4(0x1af)]===0x0&&(document[_0x49c0c4(0x1aa)]('channelContainer')[_0x49c0c4(0x1ac)]=_0x49c0c4(0x199));},0xc8);}}function _0xb347(){const _0x13538a=['style','load','all','64kojyAx','clearKeyId','name','textContent','channelName','#KODIPROP:inputstream.adaptive.license_key=','jioTvFavorites','group','key','<div\x20class=\x22no-results\x22>No\x20channels\x20found\x20matching\x20your\x20search.</div>','35204qeqIQK','1278vfuhNN','879282auNLQg','currentTarget','.filter-btn','unknown','createElement','\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20','stringify','<div\x20class=\x22no-results\x22>No\x20favorite\x20channels\x20yet.\x20Click\x20the\x20star\x20icon\x20on\x20channels\x20to\x20add\x20them\x20to\x20favorites.</div>','clearKeyKey','Unknown','push','2jGHZGi','searchInput','\x22\x20class=\x22channel-logo\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22channel-info\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22channel-name\x22>','311149jfpfpo','http','2452440nTYiBp','appendChild','includes','toLowerCase','div','block','Error\x20parsing\x20EXTHTTP\x20JSON:','filter','getElementById','remove','innerHTML','logo','<span\x20style=\x22color:\x20#00aaff;\x20font-size:\x2012px;\x22>HD</span>','length','match','closest','parse','keys','4530mMArxr','isHD','#EXTHTTP:','false','href','scale(0)','185iasnaX','\x22\x20\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20onclick=\x22toggleFavorite(event,\x20\x27','1782946BwfYvj','classList','className','location','favorited','favorites','#EXTINF','cookie','active','trim','223545FOgZtx','setItem','channel-card','sort','display','dataset','onclick','forEach','addEventListener','channelContainer','#EXTVLCOPT:http-user-agent=','Error\x20fetching\x20channels:','manifestUri','.channel-card','\x27)\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22fas\x20fa-star\x22></i>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<img\x20src=\x22','channelKey','startsWith','isHd','querySelectorAll','userAgent','value','split','text','substring'];_0xb347=function(){return _0x13538a;};return _0xb347();}function filterChannels(){const _0x3c427e=_0x2bc7bd,_0x4c4627=document[_0x3c427e(0x1aa)](_0x3c427e(0x19e))[_0x3c427e(0x17f)][_0x3c427e(0x1a5)]();let _0x3ed586=[...allChannels];if(currentFilter===_0x3c427e(0x1c1))_0x3ed586=_0x3ed586[_0x3c427e(0x1a9)](_0x400d22=>favorites[_0x400d22[_0x3c427e(0x18e)]]);else currentFilter==='hd'&&(_0x3ed586=_0x3ed586[_0x3c427e(0x1a9)](_0x34f2ca=>_0x34f2ca['isHD']));_0x4c4627&&(_0x3ed586=_0x3ed586[_0x3c427e(0x1a9)](_0x50db44=>_0x50db44['name']['toLowerCase']()[_0x3c427e(0x1a4)](_0x4c4627)||_0x50db44[_0x3c427e(0x18d)]['toLowerCase']()[_0x3c427e(0x1a4)](_0x4c4627))),displayChannels(_0x3ed586);}function setFilter(_0x49106f){const _0x554672=_0x2bc7bd;currentFilter=_0x49106f,document[_0x554672(0x17d)](_0x554672(0x194))[_0x554672(0x1cd)](_0x4f6de9=>{const _0x19a807=_0x554672;_0x4f6de9[_0x19a807(0x1bd)]['toggle'](_0x19a807(0x1c4),_0x4f6de9['textContent'][_0x19a807(0x1a5)]()===_0x49106f);});const _0x59eb0e=document['getElementById']('backButton');_0x59eb0e[_0x554672(0x183)][_0x554672(0x1ca)]=_0x49106f==='favorites'?_0x554672(0x1a7):'none',filterChannels();}function openPlayer(_0xb8f251){const _0x3da924=_0x2bc7bd,_0x5d444f=encodeURIComponent(JSON['stringify'](_0xb8f251));window[_0x3da924(0x1bf)][_0x3da924(0x1b8)]='player.html?data='+_0x5d444f;}window[_0x2bc7bd(0x1ce)](_0x2bc7bd(0x184),fetchChannels);
+    </script>
+</body>
+
+</html>
+
+
